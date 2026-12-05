@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from unittest.mock import mock_open, patch
 
 import pytest
 from cryptography.hazmat.primitives.kdf.argon2 import Argon2id
@@ -169,3 +170,60 @@ def test_c_rejects_non_utf8_aad(command):
     assert result.returncode == 1
     assert b"UTF-8" in result.stderr
     assert not Path("output").exists()
+
+
+@pytest.mark.parametrize("command", [C, PYTHON], ids=["C", "Python"])
+@pytest.mark.parametrize(
+    ("operation", "algorithm", "size"),
+    [
+        ("encrypt", "aes256gcm", 32),
+        ("decapsulate", "mlkem768", 1088),
+        ("verify", "ed25519", 64),
+        ("verify", "mldsa65", 3309),
+    ],
+)
+def test_fixed_size_inputs(command, operation, algorithm, size):
+    Path("message").write_bytes(b"sample")
+    if operation == "encrypt":
+        args = ["malformed", "message", "output", "label"]
+    else:
+        run(command, "keygen", algorithm, "private", "public")
+        if operation == "decapsulate":
+            args = ["private", "malformed", "output"]
+        else:
+            args = ["public", "message", "malformed"]
+
+    for length in (size - 1, size + 1):
+        Path("malformed").write_bytes(bytes(length))
+        result = subprocess.run(
+            [*command, operation, algorithm, *args], capture_output=True, check=False
+        )
+        assert result.returncode == 1
+        assert f"exactly {size} bytes".encode() in result.stderr
+        assert not Path("output").exists()
+
+
+def test_python_fixed_size_reader_bounds_read(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "examples"))
+    from file_io import read_exact
+
+    # A length check after an unbounded read would also reject this key.
+    opened = mock_open(read_data=bytes(4096))
+    with patch.object(Path, "open", opened), pytest.raises(ValueError, match="exactly 32 bytes"):
+        read_exact(Path("key"), 32)
+    opened().read.assert_called_once_with(33)
+
+
+def test_password_kdf_reports_stdout_error():
+    target = Path("read-only-output")
+    target.write_bytes(b"original")
+    with target.open("rb") as read_only:
+        result = subprocess.run(
+            [BUILD / ("password_kdf.exe" if os.name == "nt" else "password_kdf")],
+            stdout=read_only,
+            stderr=subprocess.PIPE,
+            check=False,
+        )
+    assert result.returncode == 1
+    assert b"stdout" in result.stderr
+    assert target.read_bytes() == b"original"

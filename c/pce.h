@@ -10,7 +10,8 @@ typedef struct {
     size_t len;
 } Bytes;
 
-bool read_file(const char *path, Bytes *bytes);
+/* Pass zero for variable-length input, including an empty message. */
+bool read_file(const char *path, size_t expected_len, Bytes *bytes);
 void clear_bytes(Bytes *bytes);
 bool write_file(const char *path, const void *data, size_t len);
 bool write_pair(const char *first_path, const void *first, size_t first_len,

@@ -1,8 +1,16 @@
-"""Create new output files and roll back a pair if the second write fails."""
+"""Read fixed-size inputs and create new output files exclusively."""
 
 import os
 from contextlib import ExitStack
 from pathlib import Path
+
+
+def read_exact(path: Path, size: int) -> bytes:
+    with path.open("rb") as stream:
+        data = stream.read(size + 1)
+    if len(data) != size:
+        raise ValueError(f"{path} must contain exactly {size} bytes")
+    return data
 
 
 def write_outputs(*outputs: tuple[Path, bytes]) -> None:

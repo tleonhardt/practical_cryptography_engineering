@@ -8,7 +8,7 @@
 #endif
 
 /* These one-shot examples read regular files small enough for EVP's int lengths. */
-bool read_file(const char *path, Bytes *bytes)
+bool read_file(const char *path, size_t expected_len, Bytes *bytes)
 {
     FILE *file = fopen(path, "rb");
     if (!file) {
@@ -18,7 +18,13 @@ bool read_file(const char *path, Bytes *bytes)
     bool ok = false;
     if (fseek(file, 0, SEEK_END) != 0) goto done;
     long size = ftell(file);
-    if (size < 0 || size > INT_MAX || fseek(file, 0, SEEK_SET) != 0) goto done;
+    if (size < 0) goto done;
+    if (expected_len && (size_t)size != expected_len) {
+        fprintf(stderr, "%s must contain exactly %zu bytes\n", path, expected_len);
+        fclose(file);
+        return false;
+    }
+    if (size > INT_MAX || fseek(file, 0, SEEK_SET) != 0) goto done;
     bytes->len = (size_t)size;
     bytes->data = OPENSSL_malloc(bytes->len + 1); /* Non-null even for an empty message. */
     ok = bytes->data && fread(bytes->data, 1, bytes->len, file) == bytes->len

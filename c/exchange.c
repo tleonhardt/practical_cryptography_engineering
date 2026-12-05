@@ -64,7 +64,7 @@ bool decapsulate(const char *private_path, const char *ciphertext_path, const ch
     Bytes ciphertext = {0};
     unsigned char secret[KEM_SECRET];
     size_t secret_len = sizeof(secret);
-    bool ok = ctx && read_file(ciphertext_path, &ciphertext) && ciphertext.len == KEM_CIPHERTEXT
+    bool ok = ctx && read_file(ciphertext_path, KEM_CIPHERTEXT, &ciphertext)
               && EVP_PKEY_decapsulate_init(ctx, NULL) > 0
               && EVP_PKEY_decapsulate(ctx, secret, &secret_len, ciphertext.data, ciphertext.len) > 0
               && secret_len == sizeof(secret) && write_file(secret_path, secret, secret_len);

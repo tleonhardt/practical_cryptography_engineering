@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM, ChaCha20Poly1305
-from output_files import write_outputs
+from file_io import read_exact, write_outputs
 
 CIPHERS = {"aes256gcm": AESGCM, "chacha20poly1305": ChaCha20Poly1305}
 NONCE_SIZE = 12
@@ -16,9 +16,7 @@ def symkey(key: Path) -> None:
 
 
 def load_cipher(algorithm: str, key: Path):
-    raw_key = key.read_bytes()
-    if len(raw_key) != 32:
-        raise ValueError("expected a 32-byte symmetric key")
+    raw_key = read_exact(key, 32)
     return CIPHERS[algorithm](raw_key)
 
 

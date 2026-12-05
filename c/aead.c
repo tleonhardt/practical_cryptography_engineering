@@ -70,8 +70,7 @@ bool aead(bool encrypt, const EVP_CIPHER *cipher, const char *key_path,
 
     EVP_CIPHER_CTX *ctx = EVP_CIPHER_CTX_new();
     Bytes key = {0}, input = {0};
-    bool ok = ctx && read_file(key_path, &key)
-              && key.len == KEY && read_file(input_path, &input);
+    bool ok = ctx && read_file(key_path, KEY, &key) && read_file(input_path, 0, &input);
     if (ok) {
         ok = encrypt ? seal(ctx, cipher, &key, &input, aad, output_path)
                      : unseal(ctx, cipher, &key, &input, aad, output_path);

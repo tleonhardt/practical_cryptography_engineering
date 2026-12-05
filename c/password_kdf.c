@@ -38,6 +38,10 @@ int main(void)
     if (ok) {
         print_hex(salt, sizeof(salt));
         print_hex(verifier, sizeof(verifier));
+        if (fflush(stdout) == EOF || ferror(stdout)) {
+            fputs("Could not write the salt and verifier to stdout.\n", stderr);
+            ok = 0;
+        }
     } else {
         ERR_print_errors_fp(stderr);
     }

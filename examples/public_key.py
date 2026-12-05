@@ -5,7 +5,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ed25519, mldsa, mlkem, x25519
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
-from output_files import write_outputs
+from file_io import read_exact, write_outputs
 
 KEY_TYPES = {
     "ed25519": (ed25519.Ed25519PrivateKey, ed25519.Ed25519PublicKey),
@@ -13,6 +13,8 @@ KEY_TYPES = {
     "x25519": (x25519.X25519PrivateKey, x25519.X25519PublicKey),
     "mlkem768": (mlkem.MLKEM768PrivateKey, mlkem.MLKEM768PublicKey),
 }
+SIGNATURE_SIZES = {"ed25519": 64, "mldsa65": 3309}
+ML_KEM_768_CIPHERTEXT_SIZE = 1088
 
 
 def load_private(algorithm: str, path: Path):
@@ -49,7 +51,7 @@ def sign(algorithm: str, private: Path, message: Path, signature: Path) -> None:
 
 def verify(algorithm: str, public: Path, message: Path, signature: Path) -> None:
     public_key = load_public(algorithm, public)
-    public_key.verify(signature.read_bytes(), message.read_bytes())
+    public_key.verify(read_exact(signature, SIGNATURE_SIZES[algorithm]), message.read_bytes())
     print("Signature verified")
 
 
@@ -69,5 +71,5 @@ def encapsulate(algorithm: str, public: Path, ciphertext: Path, secret: Path) ->
 
 def decapsulate(algorithm: str, private: Path, ciphertext: Path, secret: Path) -> None:
     private_key = load_private(algorithm, private)
-    shared_secret = private_key.decapsulate(ciphertext.read_bytes())
+    shared_secret = private_key.decapsulate(read_exact(ciphertext, ML_KEM_768_CIPHERTEXT_SIZE))
     write_outputs((secret, shared_secret))
