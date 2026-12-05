@@ -134,3 +134,38 @@ def test_aes_gcm_reference_envelope(command):
     Path("old-format").write_bytes(bytes(12) + tag)
     run(command, "decrypt", "aes256gcm", "key", "old-format", "empty", "")
     assert Path("empty").read_bytes() == b""
+
+
+@pytest.mark.parametrize("algorithm", ["ed25519", "x25519", "mldsa65", "mlkem768"])
+def test_c_keygen_obeys_provider_policy(algorithm, monkeypatch, tmp_path):
+    # Load only the default provider, then require a FIPS implementation.
+    config = tmp_path / "openssl.cnf"
+    config.write_text(
+        "openssl_conf = init\n"
+        "[init]\nproviders = providers\nalg_section = properties\n"
+        "[providers]\ndefault = default_provider\n"
+        "[default_provider]\nactivate = 1\n"
+        "[properties]\ndefault_properties = fips=yes\n",
+        encoding="ascii",
+    )
+    monkeypatch.setenv("OPENSSL_CONF", str(config))
+    run(C, "keygen", algorithm, "private", "public", fail=True)
+    assert not Path("private").exists()
+    assert not Path("public").exists()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX argv accepts arbitrary bytes")
+@pytest.mark.parametrize("command", ["encrypt", "decrypt"])
+def test_c_rejects_non_utf8_aad(command):
+    run(C, "symkey", "key")
+    Path("input").write_bytes(b"message")
+    run(C, "encrypt", "aes256gcm", "key", "input", "sealed", "café")
+    source = "input" if command == "encrypt" else "sealed"
+    result = subprocess.run(
+        [*C, command, "aes256gcm", "key", source, "output", b"caf\xe9"],
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert b"UTF-8" in result.stderr
+    assert not Path("output").exists()

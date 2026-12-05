@@ -42,8 +42,11 @@ permissions.
 ## Files and trust
 
 Both languages serialize public keys as PEM SubjectPublicKeyInfo and private
-keys as PEM PKCS#8. File extensions are for the reader's convenience. The
-algorithm argument specifies what key the reader expects.
+keys as PEM PKCS#8. The C commands use the configured OpenSSL provider policy
+for key generation and use. To exchange ML-KEM and ML-DSA private keys with
+Python, the examples write the seed-only PKCS#8 form. The provider must allow
+exporting the seed for this operation. File extensions are for the reader's
+convenience. The algorithm argument specifies what key the reader expects.
 
 A public key can travel openly, but each recipient needs a trusted way to
 associate it with its owner. Copying both a message and its alleged signer's

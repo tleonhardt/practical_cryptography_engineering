@@ -5,7 +5,8 @@ Read the implementations in [Python](https://github.com/tleonhardt/practical_cry
 AES-256-GCM and ChaCha20-Poly1305 protect the contents of a message and detect
 changes to both the ciphertext and any associated data. Here the associated
 data is a visible label supplied separately by both parties. The recipient
-must know its exact UTF-8 bytes.
+must know its exact UTF-8 bytes. Use a UTF-8 terminal when supplying a
+non-ASCII label. Both C commands reject malformed UTF-8 before opening files.
 
 ```sh
 mkdir -p lab

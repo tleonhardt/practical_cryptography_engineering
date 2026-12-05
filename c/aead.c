@@ -1,6 +1,8 @@
 #include "pce.h"
 #include <limits.h>
+#include <openssl/asn1.h>
 #include <openssl/rand.h>
+#include <stdio.h>
 #include <string.h>
 
 enum { KEY = 32, NONCE = 12, TAG = 16 };
@@ -57,9 +59,18 @@ static bool unseal(EVP_CIPHER_CTX *ctx, const EVP_CIPHER *cipher, const Bytes *k
 bool aead(bool encrypt, const EVP_CIPHER *cipher, const char *key_path,
           const char *input_path, const char *output_path, const char *aad)
 {
+    size_t aad_len = strlen(aad);
+    if (aad_len > INT_MAX) return false;
+    /* A null output validates the UTF-8 code points without converting or allocating. */
+    if (ASN1_mbstring_copy(NULL, (const unsigned char *)aad, (int)aad_len,
+                           MBSTRING_UTF8, B_ASN1_UTF8STRING) < 0) {
+        fputs("Associated data must be valid UTF-8.\n", stderr);
+        return false;
+    }
+
     EVP_CIPHER_CTX *ctx = EVP_CIPHER_CTX_new();
     Bytes key = {0}, input = {0};
-    bool ok = ctx && strlen(aad) <= INT_MAX && read_file(key_path, &key)
+    bool ok = ctx && read_file(key_path, &key)
               && key.len == KEY && read_file(input_path, &input);
     if (ok) {
         ok = encrypt ? seal(ctx, cipher, &key, &input, aad, output_path)
