@@ -1,65 +1,12 @@
-# Prerequisites
-*.d
-
-# Object files
-*.o
-*.ko
-*.obj
-*.elf
-
-# Linker output
-*.ilk
-*.map
-*.exp
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Libraries
-*.lib
-*.a
-*.la
-*.lo
-
-# Shared objects (inc. Windows DLLs)
-*.dll
-*.so
-*.so.*
-*.dylib
-
-# Executables
-*.exe
-*.out
-*.app
-*.i*86
-*.x86_64
-*.hex
-
-# Debug files
-*.dSYM/
-*.su
-*.idb
-*.pdb
-
-# Kernel Module Compile Results
-*.mod*
-*.cmd
-.tmp_versions/
-modules.order
-Module.symvers
-Mkfile.old
-dkms.conf
-
-# Python
-__pycache__
-*.pyc
-.venv
-Pipfile.lock
-
-* CLion and/or PyCharm IDEs
-.idea
-cmake-build-debug
-
-# CMake
-build
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.cache/
+build/
+cmake-build-*/
+site/
+.idea/
+.DS_Store
+# Scratch keys, ciphertexts and signatures from the walkthroughs.
+/lab/
