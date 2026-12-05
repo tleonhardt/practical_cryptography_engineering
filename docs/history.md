@@ -1,8 +1,9 @@
 # Original examples
 
 The original project paired mbed TLS with PyCA cryptography and paired
-libsodium with PyNaCl. Its historical source, build instructions and slides
-are available at the revision immediately preceding the modernization.
+libsodium with PyNaCl. The annotated tag `original-examples` marks commit
+`736c515` on `master` (November 9, 2019), the last revision before the
+modernization. It includes the original source, build instructions, and slides.
 The current C examples link against an installed OpenSSL. Updates to that
 C library come from your platform's package manager.
 
@@ -19,5 +20,12 @@ associated data. The earlier `hex:` prefix and hexadecimal characters were
 command-line notation. A SecretBox ciphertext or RSA signature uses a
 different algorithm and needs the appropriate original reader or verifier.
 
-[Browse the original source](https://github.com/tleonhardt/practical_cryptography_engineering/tree/736c515d13682353c67de5f0ce92c630869af612)
-or [read the original presentation](https://github.com/tleonhardt/practical_cryptography_engineering/blob/736c515d13682353c67de5f0ce92c630869af612/Practical_Cryptography_Engineering.pdf).
+To read the original build instructions from an existing clone:
+
+```sh
+git fetch origin tag original-examples
+git show original-examples:README.md
+```
+
+[Browse the tagged source](https://github.com/tleonhardt/practical_cryptography_engineering/tree/original-examples)
+or [read the original presentation](https://github.com/tleonhardt/practical_cryptography_engineering/blob/original-examples/Practical_Cryptography_Engineering.pdf).

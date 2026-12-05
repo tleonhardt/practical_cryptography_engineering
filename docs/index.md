@@ -25,43 +25,15 @@ with 256-bit keys. [NIST standards](https://csrc.nist.gov/projects/post-quantum-
 
 ## Set up
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/), CMake
-3.18 or newer, a C compiler, and OpenSSL development headers and libraries
-version 3.5 or later. Python requires 3.11 or later. The Python wheel has its
-own crypto backend. The C build uses the OpenSSL installation found by CMake.
-
-On Ubuntu 26.04, install `build-essential cmake libssl-dev`. On macOS,
-install the Xcode command-line tools and use Homebrew for CMake and OpenSSL.
-When CMake finds an older installation, pass the intended prefix explicitly,
-for example `cmake -S . -B build -DOPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"`
-for Homebrew's openssl@3 formula.
-
-From the repository root, run:
-
-```sh
-make install
-make test
-make check
-make docs-test
-mkdir -p lab
-```
+Start with [Installing prerequisites](prerequisites.md) for macOS, Windows,
+or Ubuntu/Debian. The guide takes you from a clean machine through the first
+build and test run. On macOS and Linux, `make help` lists the local commands.
 
 The walkthroughs use a POSIX shell, a fresh `lab/` directory, and paths relative
 to the repository root. Keep that directory private. The examples create new
 output files, including unencrypted private keys and raw shared secrets. Use
 disposable keys and small local files. Each program holds a complete message
 in memory.
-
-On Windows, use a Visual Studio developer shell, CMake, uv and a 64-bit
-OpenSSL 3.5+ SDK. Put its DLL directory on `PATH` and set `OPENSSL_ROOT_DIR`
-to the SDK prefix if CMake needs help finding it. Build and test with:
-
-```powershell
-uv sync --locked
-cmake -S . -B build -A x64
-cmake --build build --config Release
-uv run --locked pytest
-```
 
 Use a private working directory on Windows so new keys inherit an appropriate
 access-control list. On POSIX, private outputs are created with owner-only

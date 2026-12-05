@@ -6,6 +6,7 @@ repo_url = "https://github.com/tleonhardt/practical_cryptography_engineering"
 repo_name = "tleonhardt/practical_cryptography_engineering"
 nav = [
     { "Getting started" = "index.md" },
+    { "Installing prerequisites" = "prerequisites.md" },
     { "Authenticated encryption" = "encryption.md" },
     { "Key establishment" = "key-establishment.md" },
     { "Digital signatures" = "signatures.md" },
