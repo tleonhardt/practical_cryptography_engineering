@@ -1,6 +1,6 @@
 # Authenticated encryption
 
-Read the implementations in [Python](https://github.com/tleonhardt/practical_cryptography_engineering/blob/master/examples/symmetric.py) and [C](https://github.com/tleonhardt/practical_cryptography_engineering/blob/master/c/aead.c).
+Read the implementations in [Python](https://github.com/tleonhardt/practical_cryptography_engineering/blob/main/examples/symmetric.py) and [C](https://github.com/tleonhardt/practical_cryptography_engineering/blob/main/c/aead.c).
 
 AES-256-GCM and ChaCha20-Poly1305 protect the contents of a message and detect
 changes to both the ciphertext and any associated data. Here the associated

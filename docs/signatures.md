@@ -1,6 +1,6 @@
 # Digital signatures
 
-Read the implementations in [Python](https://github.com/tleonhardt/practical_cryptography_engineering/blob/master/examples/public_key.py) and [C](https://github.com/tleonhardt/practical_cryptography_engineering/blob/master/c/signature.c).
+Read the implementations in [Python](https://github.com/tleonhardt/practical_cryptography_engineering/blob/main/examples/public_key.py) and [C](https://github.com/tleonhardt/practical_cryptography_engineering/blob/main/c/signature.c).
 
 Ed25519 provides compact classical signatures. ML-DSA-65 provides a
 standardized post-quantum alternative. Each command signs the exact bytes of
