@@ -2,7 +2,11 @@
 
 The C examples require a C11 compiler, CMake 3.18 or newer, and the OpenSSL
 development headers and libraries **3.5 or newer**. That OpenSSL version
-provides ML-KEM and ML-DSA. The Python examples use Python 3.11 or newer.
+provides ML-KEM and ML-DSA. CI tests the C examples against Ubuntu's OpenSSL
+3.5.x and Homebrew's OpenSSL 4.x. Run `build/pce --openssl-version` after
+building to see which library your executable loads.
+
+The Python examples use Python 3.11 or newer.
 The steps below use uv to install Python 3.14 and the project's locked
 dependencies, including cryptography, pytest, prek, and Zensical.
 
@@ -26,8 +30,8 @@ where the instructions say to clone the repository.
    work on Apple silicon and Intel Macs.
 
    ```sh
-   brew install cmake uv openssl@3
-   export OPENSSL_ROOT_DIR="$(brew --prefix openssl@3)"
+   brew install cmake uv openssl@4
+   export OPENSSL_ROOT_DIR="$(brew --prefix openssl@4)"
    "$OPENSSL_ROOT_DIR/bin/openssl" version
    cc --version
    cmake --version

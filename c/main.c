@@ -1,4 +1,5 @@
 #include "pce.h"
+#include <openssl/crypto.h>
 #include <openssl/err.h>
 #include <stdio.h>
 #include <string.h>
@@ -18,6 +19,11 @@ int main(int argc, char **argv)
     const char *name = argc > 2 ? argv[2] : "";
     const char *algorithm = key_algorithm(name);
     bool ok;
+
+    if (argc == 2 && strcmp(command, "--openssl-version") == 0) {
+        puts(OpenSSL_version(OPENSSL_VERSION_STRING));
+        return 0;
+    }
 
     if (argc == 3 && strcmp(command, "symkey") == 0) {
         ok = symmetric_key(argv[2]);
@@ -39,6 +45,7 @@ int main(int argc, char **argv)
         ok = aead(strcmp(command, "encrypt") == 0, cipher, argv[3], argv[4], argv[5], argv[6]);
     } else {
         fputs("Usage:\n"
+              "  pce --openssl-version\n"
               "  pce keygen ed25519|mldsa65|x25519|mlkem768 PRIVATE PUBLIC\n"
               "  pce sign|verify ed25519|mldsa65 KEY MESSAGE SIGNATURE\n"
               "  pce derive x25519 PRIVATE PEER_PUBLIC OUTPUT\n"

@@ -22,8 +22,10 @@ jobs:
           # This runner includes libssl-dev 3.5 for the post-quantum examples.
           - os: ubuntu-26.04
             python: "3.11"
+            openssl: "3.5"
           - os: macos-latest
             python: "3.15"
+            openssl: "4"
           - os: windows-2025
             python: "3.14"
     runs-on: ${{ matrix.os }}
@@ -33,14 +35,23 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: ${{ matrix.python }}
-      - name: Locate Homebrew OpenSSL
+      - name: Install Homebrew OpenSSL 4
         if: runner.os == 'macOS'
         run: |
-          brew install openssl@3
-          echo "OPENSSL_ROOT_DIR=$(brew --prefix openssl@3)" >> "$GITHUB_ENV"
+          brew install openssl@4
+          echo "OPENSSL_ROOT_DIR=$(brew --prefix openssl@4)" >> "$GITHUB_ENV"
       - name: Build and test on Unix
         if: runner.os != 'Windows'
         run: make test
+      - name: Verify the C examples used OpenSSL ${{ matrix.openssl }}.x
+        if: matrix.openssl
+        shell: bash
+        env:
+          EXPECTED_OPENSSL: ${{ matrix.openssl }}
+        run: |
+          actual=$(build/pce --openssl-version)
+          echo "Expected OpenSSL ${EXPECTED_OPENSSL}.x, loaded ${actual}"
+          [[ "$actual" == "$EXPECTED_OPENSSL".* ]]
       - name: Build and test with Visual Studio
         if: runner.os == 'Windows'
         shell: pwsh
