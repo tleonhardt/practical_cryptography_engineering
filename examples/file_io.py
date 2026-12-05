@@ -14,13 +14,19 @@ def read_exact(path: Path, size: int) -> bytes:
 
 
 def write_outputs(*outputs: tuple[Path, bytes]) -> None:
-    with ExitStack() as rollback:
-        for path, data in outputs:
-            # O_EXCL combines the existence check and creation into one operation.
-            # Windows inherits the directory's ACL. POSIX applies owner-only mode.
-            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
-            fd = os.open(path, flags, 0o600)
-            rollback.callback(path.unlink, missing_ok=True)
-            with os.fdopen(fd, "wb") as stream:
-                stream.write(data)
-        rollback.pop_all()
+    paths = [path for path, _ in outputs]
+    if len(set(paths)) != len(paths):
+        raise ValueError("output paths must be distinct")
+    for path in paths[1:]:
+        if os.path.lexists(path):
+            raise FileExistsError(f"output already exists: {path}")
+
+    def owner_only(path, flags):
+        return os.open(path, flags, 0o600)
+
+    # Reserve every destination exclusively before writing any data. Close
+    # descriptors on failure. A published pathname may now refer to another file.
+    with ExitStack() as stack:
+        streams = [stack.enter_context(open(path, "xb", opener=owner_only)) for path in paths]
+        for stream, (_, data) in zip(streams, outputs, strict=True):
+            stream.write(data)

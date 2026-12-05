@@ -39,11 +39,17 @@ Use a private working directory on Windows so new keys inherit an appropriate
 access-control list. On POSIX, private outputs are created with owner-only
 permissions.
 
+For commands with two outputs, choose two distinct, unused filenames. Both
+implementations open both files before writing either one. If an open, write,
+or close fails, the command exits with an error. An empty or incomplete file
+can remain. Discard the results of that run and retry with fresh paths.
+
 ## Files and trust
 
 Both languages serialize public keys as PEM SubjectPublicKeyInfo and private
 keys as PEM PKCS#8. The C commands use the configured OpenSSL provider policy
-for key generation and use. To exchange ML-KEM and ML-DSA private keys with
+for key generation and use. The C key reader rejects passphrase-protected
+PEM files without prompting. To exchange ML-KEM and ML-DSA private keys with
 Python, the examples write the seed-only PKCS#8 form. The provider must allow
 exporting the seed for this operation. File extensions are for the reader's
 convenience. The algorithm argument specifies what key the reader expects.

@@ -227,3 +227,38 @@ def test_password_kdf_reports_stdout_error():
     assert result.returncode == 1
     assert b"stdout" in result.stderr
     assert target.read_bytes() == b"original"
+
+
+@pytest.mark.parametrize(
+    ("algorithm", "args"),
+    [
+        ("ed25519", ["verify", "ed25519", "public", "message", "signature"]),
+        ("x25519", ["derive", "x25519", "private", "public", "output"]),
+        ("mlkem768", ["encapsulate", "mlkem768", "public", "ciphertext", "output"]),
+    ],
+)
+def test_c_encrypted_public_pem_is_noninteractive(algorithm, args):
+    run(C, "keygen", algorithm, "private", "public")
+    public = Path("public")
+    header, body = public.read_bytes().split(b"\n", 1)
+    public.write_bytes(
+        header + b"\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC," + b"00" * 16 + b"\n\n" + body
+    )
+    result = subprocess.run(
+        [*C, *args],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        start_new_session=os.name == "posix",
+        timeout=10,
+        check=False,
+    )
+    assert result.returncode == 1
+    assert b"enter pem pass phrase" not in (result.stderr + result.stdout).lower()
+
+
+@pytest.mark.parametrize("command", [C, PYTHON], ids=["C", "Python"])
+def test_pair_open_failure_leaves_published_name_alone(command):
+    # A late failure exercises cleanup deterministically, without a race.
+    run(command, "keygen", "ed25519", "first", "missing-dir/second", fail=True)
+    assert Path("first").read_bytes() == b""
+    assert not Path("missing-dir/second").exists()

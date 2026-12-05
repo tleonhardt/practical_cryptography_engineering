@@ -3,13 +3,22 @@
 #include <openssl/pem.h>
 #include <stdio.h>
 
+static int decline_passphrase(char *buffer, int size, int writing, void *userdata)
+{
+    (void)buffer;
+    (void)size;
+    (void)writing;
+    (void)userdata;
+    return -1;
+}
+
 EVP_PKEY *load_key(const char *path, const char *algorithm, bool private_key)
 {
     BIO *file = BIO_new_file(path, "rb");
     if (!file) return NULL;
-    /* The examples write unencrypted PKCS#8. Never prompt for a passphrase. */
-    EVP_PKEY *key = private_key ? PEM_read_bio_PrivateKey(file, NULL, NULL, (void *)"")
-                                : PEM_read_bio_PUBKEY(file, NULL, NULL, NULL);
+    /* Both file formats in the walkthroughs are unencrypted. */
+    EVP_PKEY *key = private_key ? PEM_read_bio_PrivateKey(file, NULL, decline_passphrase, NULL)
+                                : PEM_read_bio_PUBKEY(file, NULL, decline_passphrase, NULL);
     BIO_free(file);
     if (key && !EVP_PKEY_is_a(key, algorithm)) {
         fprintf(stderr, "Expected a %s key in %s\n", algorithm, path);
