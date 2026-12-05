@@ -1,0 +1,22 @@
+[project]
+name = "practical-cryptography-engineering"
+version = "0.1.0"
+description = "Interoperable cryptography examples in Python and C"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["cryptography>=48"]
+
+[dependency-groups]
+dev = ["prek", "pytest", "ruff", "zensical"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["I"]

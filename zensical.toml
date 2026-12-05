@@ -1,0 +1,14 @@
+[project]
+site_name = "Practical Cryptography Engineering"
+site_description = "Interoperable C and Python examples of classical and post-quantum cryptography"
+site_url = "https://tleonhardt.github.io/practical_cryptography_engineering/"
+repo_url = "https://github.com/tleonhardt/practical_cryptography_engineering"
+repo_name = "tleonhardt/practical_cryptography_engineering"
+nav = [
+    { "Getting started" = "index.md" },
+    { "Authenticated encryption" = "encryption.md" },
+    { "Key establishment" = "key-establishment.md" },
+    { "Digital signatures" = "signatures.md" },
+    { "Password derivation" = "passwords.md" },
+    { "Original examples" = "history.md" },
+]
