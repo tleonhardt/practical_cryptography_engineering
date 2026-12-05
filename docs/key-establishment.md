@@ -1,6 +1,6 @@
 # Key establishment
 
-Read the implementations in [Python](https://github.com/tleonhardt/practical_cryptography_engineering/blob/master/examples/public_key.py) and [C](https://github.com/tleonhardt/practical_cryptography_engineering/blob/master/c/exchange.c).
+Read the implementations in [Python](https://github.com/tleonhardt/practical_cryptography_engineering/blob/main/examples/public_key.py) and [C](https://github.com/tleonhardt/practical_cryptography_engineering/blob/main/c/exchange.c).
 
 ## X25519 and HKDF-SHA-256
 

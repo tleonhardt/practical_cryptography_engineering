@@ -1,6 +1,6 @@
 # Password derivation
 
-Read the implementations in [Python](https://github.com/tleonhardt/practical_cryptography_engineering/blob/master/examples/password_kdf.py) and [C](https://github.com/tleonhardt/practical_cryptography_engineering/blob/master/c/password_kdf.c).
+Read the implementations in [Python](https://github.com/tleonhardt/practical_cryptography_engineering/blob/main/examples/password_kdf.py) and [C](https://github.com/tleonhardt/practical_cryptography_engineering/blob/main/c/password_kdf.c).
 
 Human-chosen passwords have much less entropy than a randomly generated
 encryption key. Argon2id makes each password guess cost both memory and time.
