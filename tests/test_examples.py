@@ -19,7 +19,7 @@ DIRECTIONS = pytest.mark.parametrize(
 
 def run(command, *args, fail=False):
     result = subprocess.run([*command, *map(str, args)], capture_output=True, check=False)
-    assert (result.returncode != 0) == fail, result.stderr.decode(errors="replace")
+    assert result.returncode == (1 if fail else 0), result.stderr.decode(errors="replace")
     return result.stdout
 
 

@@ -1,33 +1,18 @@
-"""Publish complete output files with owner-only permissions and no overwrites."""
+"""Create new output files and roll back a pair if the second write fails."""
 
 import os
 from contextlib import ExitStack
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
 
 def write_outputs(*outputs: tuple[Path, bytes]) -> None:
-    """Stage every file before publishing. Undo earlier links if a later one fails."""
-    staged = []
-    with ExitStack() as cleanup:
+    with ExitStack() as rollback:
         for path, data in outputs:
-            with NamedTemporaryFile(dir=path.parent, prefix=".pce-", delete=False) as temp:
-                temporary_path = Path(temp.name)
-                cleanup.callback(temporary_path.unlink, missing_ok=True)
-                temp.write(data)
-            staged.append((temporary_path, path))
-
-        published = []
-        try:
-            for temporary_path, path in staged:
-                # link() publishes the finished inode and fails if path already exists.
-                os.link(temporary_path, path)
-                published.append((temporary_path, path))
-        except BaseException:
-            for temporary_path, path in published:
-                try:
-                    if temporary_path.samefile(path):
-                        path.unlink()
-                except FileNotFoundError:
-                    pass
-            raise
+            # O_EXCL combines the existence check and creation into one operation.
+            # Windows inherits the directory's ACL. POSIX applies owner-only mode.
+            flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+            fd = os.open(path, flags, 0o600)
+            rollback.callback(path.unlink, missing_ok=True)
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(data)
+        rollback.pop_all()
