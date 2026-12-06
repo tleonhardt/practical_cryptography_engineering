@@ -17,3 +17,9 @@ repos:
         entry: uv run --locked ruff format --check
         language: system
         types: [python]
+      - id: prettier
+        name: Format Markdown with Prettier
+        language: node
+        additional_dependencies: [prettier@3.10.2]
+        entry: prettier --write
+        types: [markdown]

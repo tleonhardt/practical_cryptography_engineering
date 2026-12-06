@@ -6,10 +6,22 @@ repo_url = "https://github.com/tleonhardt/practical_cryptography_engineering"
 repo_name = "tleonhardt/practical_cryptography_engineering"
 nav = [
     { "Getting started" = "index.md" },
+    { "Introduction to Cryptography" = [
+        { "Cryptography in a system" = "introduction/index.md" },
+        { "Protecting a message" = "introduction/messages.md" },
+        { "Ciphers and modes" = "introduction/ciphers.md" },
+        { "Public keys and key exchange" = "introduction/public-keys.md" },
+        { "Engineering choices" = "introduction/engineering.md" },
+    ] },
     { "Installing prerequisites" = "prerequisites.md" },
     { "Authenticated encryption" = "encryption.md" },
     { "Key establishment" = "key-establishment.md" },
     { "Digital signatures" = "signatures.md" },
     { "Password derivation" = "passwords.md" },
     { "Original examples" = "history.md" },
+]
+
+[project.markdown_extensions]
+pymdownx.superfences.custom_fences = [
+    { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
 ]
